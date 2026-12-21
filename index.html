@@ -2,7 +2,9 @@
 <html lang="pt-BR" class="h-full">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="data:,">
     <title>Solução Eletrônica de Votos (SEV-Relatoria) - TJPB</title>
     
     <!-- Script Anti-FOUC para carregar o tema antes do render inicial -->
@@ -144,6 +146,10 @@
         }
 
         /* Suporte a Safe Area em Smartphones (iPhone Notch / Android Gesture Bar) */
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
         body {
             background-color: var(--bg);
             color: var(--text-primary);
@@ -379,6 +385,148 @@
                 print-color-adjust: exact !important;
             }
         }
+
+        /* Contenção de rolagem horizontal em barras, filtros e tabelas internas */
+        .overflow-x-auto, .scrollbar-custom, #editor-toolbar, #container-atalhos-inteligentes {
+            -webkit-overflow-scrolling: touch;
+        }
+        .table-scroll-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Menus suspensos: hover no desktop e toque/clique em tablet e celular */
+        .dropdown-menu { position: relative; }
+        .dropdown-panel {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .dropdown-menu.is-open > .dropdown-panel,
+        .dropdown-menu:focus-within > .dropdown-panel {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+        @media (hover: hover) and (pointer: fine) {
+            .dropdown-menu:hover > .dropdown-panel {
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto;
+            }
+        }
+
+        #toast-container {
+            bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+            right: calc(1rem + env(safe-area-inset-right, 0px));
+            left: auto;
+        }
+        #ai-drawer {
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            padding-top: env(safe-area-inset-top, 0px);
+        }
+
+        .aviso-armazenamento-local {
+            font-size: 10px;
+            line-height: 1.35;
+            color: var(--text-muted);
+        }
+
+        /* Evita zoom automático do Safari iOS em campos de formulário */
+        @media screen and (max-width: 1024px) {
+            input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="date"]),
+            select,
+            textarea {
+                font-size: 16px !important;
+            }
+        }
+        @media screen and (max-width: 1024px) {
+            .editor-voto {
+                font-size: 16px;
+            }
+            button, .pill-filter, .seg-btn, label.cursor-pointer, a.rounded-xl, a.rounded-lg, a.rounded-2xl {
+                touch-action: manipulation;
+            }
+            .btn-vote {
+                min-height: 40px;
+                font-size: 11px;
+                padding: 8px 4px;
+            }
+            .pill-filter, .seg-btn {
+                min-height: 40px;
+                font-size: 12px;
+            }
+            #editor-toolbar button,
+            #editor-toolbar select {
+                min-height: 40px;
+                min-width: 40px;
+            }
+            #editor-toolbar .w-6.h-6 {
+                width: 40px;
+                height: 40px;
+            }
+        }
+
+        @media screen and (max-width: 1023px) {
+            #aside-pauta {
+                width: min(92vw, 420px);
+                max-width: 420px;
+            }
+            .process-reader-header {
+                align-items: stretch;
+            }
+            .process-reader-title {
+                width: 100%;
+            }
+            .cnj-label {
+                white-space: normal;
+                word-break: break-all;
+                overflow: visible;
+                text-overflow: unset;
+            }
+        }
+
+        @media screen and (max-width: 430px) {
+            header .header-brand-title {
+                max-width: 118px;
+            }
+            #toast-container {
+                left: calc(0.75rem + env(safe-area-inset-left, 0px));
+                right: calc(0.75rem + env(safe-area-inset-right, 0px));
+                max-width: none;
+            }
+        }
+
+        @media screen and (max-height: 500px) {
+            header .header-row-main,
+            header .header-row-meta {
+                padding-top: 0.25rem;
+                padding-bottom: 0.25rem;
+            }
+            header .header-brand-sub {
+                display: none;
+            }
+            .header-row-meta {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            .header-row-meta > div:first-child {
+                flex-wrap: nowrap;
+            }
+            header button, header label, header select {
+                min-height: 32px !important;
+            }
+            .editor-voto {
+                min-height: 280px;
+            }
+            #editor-toolbar button,
+            #editor-toolbar select {
+                min-height: 32px;
+                min-width: 32px;
+            }
+        }
     </style>
 </head>
 <body id="app-body" class="flex flex-col h-screen h-[100dvh] overflow-hidden antialiased select-text">
@@ -386,34 +534,34 @@
     <header class="bg-surface text-text-primary border-b border-border flex flex-col shrink-0 z-30 shadow-xs">
         
         <!-- LINHA 1: Título Institucional + Central de Acessos + Importações + Menu de Ações -->
-        <div class="flex items-center justify-between px-2.5 sm:px-4 md:px-5 py-2 border-b border-divider gap-2">
+        <div class="header-row-main flex items-center justify-between px-2.5 sm:px-4 md:px-5 py-2 border-b border-divider gap-2 flex-wrap min-[1440px]:flex-nowrap">
             
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-2 shrink-0 min-w-0">
                 <!-- Botão Hambúrguer para abrir Sidebar em Celular/Tablet -->
-                <button onclick="toggleSidebar()" class="text-text-secondary hover:text-text-primary p-2 rounded-xl hover:bg-surface-hover transition flex items-center justify-center min-w-[36px] min-h-[36px]" aria-label="Abrir/Fechar Barra Lateral da Pauta" title="Abrir Pauta de Votos">
+                <button onclick="toggleSidebar()" class="text-text-secondary hover:text-text-primary p-2 rounded-xl hover:bg-surface-hover transition flex items-center justify-center min-w-[44px] min-h-[44px] lg:min-w-[36px] lg:min-h-[36px]" aria-label="Abrir/Fechar Barra Lateral da Pauta" title="Abrir Pauta de Votos">
                     <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 min-w-0">
                     <div class="bg-primary text-white p-2 rounded-xl font-black flex items-center justify-center h-8 w-8 shadow-sm shrink-0">
                         <i data-lucide="scale" class="w-4 h-4"></i>
                     </div>
-                    <div class="flex flex-col leading-tight">
-                        <span class="text-xs sm:text-sm md:text-base font-black tracking-wide uppercase text-text-primary truncate max-w-[130px] xs:max-w-none">SEV-Relatoria</span>
-                        <span class="hidden xs:inline text-[9px] md:text-[10px] font-bold text-accent uppercase tracking-wider">Tribunal de Justiça da Paraíba</span>
+                    <div class="flex flex-col leading-tight min-w-0">
+                        <span class="header-brand-title text-xs sm:text-sm md:text-base font-black tracking-wide uppercase text-text-primary truncate max-w-[130px] xs:max-w-none">SEV-Relatoria</span>
+                        <span class="header-brand-sub hidden xs:inline text-[9px] md:text-[10px] font-bold text-accent uppercase tracking-wider">Tribunal de Justiça da Paraíba</span>
                     </div>
                 </div>
             </div>
 
-            <div class="flex items-center gap-1 sm:gap-1.5 shrink-0 flex-wrap justify-end">
+            <div class="flex items-center gap-1 sm:gap-1.5 min-w-0 flex-1 flex-wrap min-[1440px]:flex-nowrap min-[1440px]:flex-none justify-end">
                 
                 <!-- Central de Sistemas e Atalhos Principais -->
-                <button onclick="abrirModalCentralLinks()" class="flex items-center gap-1 bg-surface-soft hover:bg-surface-hover text-primary border border-border px-2 sm:px-2.5 py-1.5 rounded-lg text-[10.5px] sm:text-[11px] font-bold transition shadow-xs min-h-[32px]" title="Central de Sistemas TJPB, Google Workspace e IAs">
+                <button onclick="abrirModalCentralLinks()" class="flex items-center gap-1 bg-surface-soft hover:bg-surface-hover text-primary border border-border px-2 sm:px-2.5 py-1.5 rounded-lg text-[10.5px] sm:text-[11px] font-bold transition shadow-xs min-h-[40px] lg:min-h-[32px] whitespace-nowrap" title="Central de Sistemas TJPB, Google Workspace e IAs">
                     <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-accent shrink-0"></i>
                     <span class="hidden xs:inline">Sistemas & IAs</span>
                 </button>
 
                 <!-- Links Rápidos Diretos (Desktop e Telas Grandes) -->
-                <div class="hidden xl:flex items-center gap-1 border-r border-border pr-2">
+                <div class="hidden xl:flex items-center gap-1 border-r border-border pr-2 shrink-0">
                     <a href="https://pjesg.tjpb.jus.br/pje2g/ng2/dev.seam#/painel-usuario-interno" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1 bg-surface-soft hover:bg-surface-hover text-info px-2 py-1 rounded-md border border-border font-semibold text-[10.5px]" title="PJe 2º Grau">
                         <i data-lucide="external-link" class="w-3 h-3"></i> PJe 2G
                     </a>
@@ -440,13 +588,13 @@
                     </a>
 
                     <!-- Google Workspace Dropdown -->
-                    <div class="relative group">
-                        <button class="flex items-center gap-1 bg-surface-soft hover:bg-surface-hover text-text-primary px-2 py-1 rounded-md border border-border font-semibold text-[10.5px] transition-all" title="Google Workspace Institucional">
+                    <div class="relative group dropdown-menu">
+                        <button type="button" class="dropdown-toggle flex items-center gap-1 bg-surface-soft hover:bg-surface-hover text-text-primary px-2 py-1 rounded-md border border-border font-semibold text-[10.5px] transition-all min-h-[36px]" title="Google Workspace Institucional" aria-haspopup="true" aria-expanded="false">
                             <i data-lucide="cloud" class="w-3 h-3 text-info"></i>
                             <span>Google</span>
                             <i data-lucide="chevron-down" class="w-2.5 h-2.5 opacity-60"></i>
                         </button>
-                        <div class="absolute right-0 top-full mt-1 w-44 bg-surface rounded-xl shadow-xl border border-border opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 p-1 space-y-0.5 text-xs">
+                        <div class="dropdown-panel absolute right-0 top-full mt-1 w-44 bg-surface rounded-xl shadow-xl border border-border transition-all z-50 p-1 space-y-0.5 text-xs">
                             <a href="https://docs.google.com/document/u/0/?pli=1&tgif=d" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 p-1.5 hover:bg-surface-soft rounded-lg text-text-primary transition">
                                 <i data-lucide="file-text" class="w-3.5 h-3.5 text-info"></i> Docs
                             </a>
@@ -466,13 +614,13 @@
                     </div>
 
                     <!-- Suporte DITEC Dropdown -->
-                    <div class="relative group">
-                        <button class="flex items-center gap-1 bg-surface-soft hover:bg-surface-hover text-success px-2 py-1 rounded-md border border-border font-semibold text-[10.5px] transition-all" title="Suporte Técnico DITEC">
+                    <div class="relative group dropdown-menu">
+                        <button type="button" class="dropdown-toggle flex items-center gap-1 bg-surface-soft hover:bg-surface-hover text-success px-2 py-1 rounded-md border border-border font-semibold text-[10.5px] transition-all min-h-[36px]" title="Suporte Técnico DITEC" aria-haspopup="true" aria-expanded="false">
                             <i data-lucide="headset" class="w-3 h-3 text-success"></i>
                             <span>DITEC</span>
                             <i data-lucide="chevron-down" class="w-2.5 h-2.5 opacity-60"></i>
                         </button>
-                        <div class="absolute right-0 top-full mt-1 w-48 bg-surface rounded-xl shadow-xl border border-border opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 p-1 space-y-0.5 text-xs">
+                        <div class="dropdown-panel absolute right-0 top-full mt-1 w-48 bg-surface rounded-xl shadow-xl border border-border transition-all z-50 p-1 space-y-0.5 text-xs">
                             <a href="https://portaldousuario.tjpb.jus.br/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 p-1.5 hover:bg-surface-soft rounded-lg text-text-primary transition">
                                 <i data-lucide="headset" class="w-3.5 h-3.5 text-secondary"></i> Chamados TI
                             </a>
@@ -483,19 +631,19 @@
                     </div>
                 </div>
 
-                <button onclick="abrirModalAprendizado()" class="hidden sm:flex items-center gap-1 bg-surface-soft hover:bg-surface-hover text-accent border border-border px-2 py-1.5 rounded-lg text-[10.5px] font-bold transition min-h-[32px]" title="Motor de Aprendizado Adaptativo">
+                <button onclick="abrirModalAprendizado()" class="hidden sm:flex items-center gap-1 bg-surface-soft hover:bg-surface-hover text-accent border border-border px-2 py-1.5 rounded-lg text-[10.5px] font-bold transition min-h-[40px] lg:min-h-[32px]" title="Motor de Aprendizado Adaptativo">
                     <i data-lucide="brain-circuit" class="w-3.5 h-3.5"></i>
                     <span>Adaptativo</span>
                 </button>
 
                 <!-- Botões Separados de Importação Unitária e em Lote -->
                 <div class="flex items-center gap-1 bg-surface-soft p-0.5 rounded-lg border border-border">
-                    <label class="flex items-center gap-1 bg-surface hover:bg-surface-hover text-text-primary px-2 py-1.5 rounded-md text-[10.5px] font-bold cursor-pointer transition border border-border min-h-[30px]" title="Importar voto avulso">
+                    <label class="flex items-center gap-1 bg-surface hover:bg-surface-hover text-text-primary px-2 py-1.5 rounded-md text-[10.5px] font-bold cursor-pointer transition border border-border min-h-[40px] lg:min-h-[30px]" title="Importar voto avulso">
                         <i data-lucide="file-plus" class="w-3.5 h-3.5 text-primary"></i>
                         <span class="hidden sm:inline">Voto</span>
                         <input type="file" accept=".pdf,.docx,.doc,.docm,.dot,.dotx,.odt,.txt,.html" onchange="processarArquivosImportados(this, false)" class="hidden">
                     </label>
-                    <label class="flex items-center gap-1 bg-primary hover:bg-primary-hover text-white px-2.5 py-1.5 rounded-md text-[10.5px] font-black cursor-pointer transition shadow-xs min-h-[30px]" title="Importar múltiplos votos da pauta">
+                    <label class="flex items-center gap-1 bg-primary hover:bg-primary-hover text-white px-2.5 py-1.5 rounded-md text-[10.5px] font-black cursor-pointer transition shadow-xs min-h-[40px] lg:min-h-[30px]" title="Importar múltiplos votos da pauta">
                         <i data-lucide="files" class="w-3.5 h-3.5 text-accent"></i>
                         <span>Lote</span>
                         <input type="file" accept=".pdf,.docx,.doc,.docm,.dot,.dotx,.odt,.txt,.html" multiple onchange="processarArquivosImportados(this, true)" class="hidden">
@@ -503,23 +651,23 @@
                 </div>
 
                 <!-- Alternador de Tema Claro/Escuro -->
-                <button onclick="alternarTemaManual()" class="p-2 rounded-xl border border-border bg-surface-soft hover:bg-surface-hover text-text-secondary hover:text-text-primary transition shadow-xs min-w-[34px] min-h-[34px] flex items-center justify-center" title="Alternar Modo Claro / Escuro" aria-label="Alternar Tema">
+                <button onclick="alternarTemaManual()" class="p-2 rounded-xl border border-border bg-surface-soft hover:bg-surface-hover text-text-secondary hover:text-text-primary transition shadow-xs min-w-[40px] min-h-[40px] lg:min-w-[34px] lg:min-h-[34px] flex items-center justify-center" title="Alternar Modo Claro / Escuro" aria-label="Alternar Tema">
                     <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-accent"></i>
                     <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-primary"></i>
                 </button>
 
                 <!-- Assistente Local Gemini -->
-                <button onclick="toggleAiDrawer()" class="flex items-center gap-1 bg-surface-soft hover:bg-surface-hover text-accent border border-border px-2 py-1.5 rounded-lg text-[10.5px] font-bold transition min-h-[32px]" title="Assistente Local IA">
+                <button onclick="toggleAiDrawer()" class="flex items-center gap-1 bg-surface-soft hover:bg-surface-hover text-accent border border-border px-2 py-1.5 rounded-lg text-[10.5px] font-bold transition min-h-[40px] lg:min-h-[32px]" title="Assistente Local IA">
                     <i data-lucide="bot" class="w-3.5 h-3.5 text-accent"></i>
                     <span class="hidden md:inline">IA</span>
                 </button>
 
                 <!-- Menu Extra / Sessão -->
-                <div class="relative group">
-                    <button class="flex items-center justify-center w-8 h-8 bg-surface-soft hover:bg-surface-hover text-text-secondary rounded-lg transition border border-border" aria-label="Menu de Sessão">
+                <div class="relative group dropdown-menu">
+                    <button type="button" class="dropdown-toggle flex items-center justify-center w-10 h-10 lg:w-8 lg:h-8 bg-surface-soft hover:bg-surface-hover text-text-secondary rounded-lg transition border border-border" aria-label="Menu de Sessão" aria-haspopup="true" aria-expanded="false">
                         <i data-lucide="more-vertical" class="w-4 h-4"></i>
                     </button>
-                    <div class="absolute right-0 top-full mt-1 w-56 bg-surface rounded-2xl shadow-xl border border-border opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 overflow-hidden text-text-primary">
+                    <div class="dropdown-panel absolute right-0 top-full mt-1 w-56 max-w-[calc(100vw-1.5rem)] bg-surface rounded-2xl shadow-xl border border-border transition-all z-50 overflow-hidden text-text-primary">
                         <div class="p-1.5 text-xs font-medium space-y-0.5">
                             <label class="flex items-center gap-2 p-2 hover:bg-surface-soft rounded-lg cursor-pointer transition">
                                 <i data-lucide="folder-input" class="w-4 h-4 text-secondary"></i> Carregar Sessão (.pir)
@@ -546,7 +694,7 @@
             </div>
         </div>
 
-        <div class="bg-surface-soft px-2.5 sm:px-4 md:px-5 py-1.5 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 border-b border-border text-xs">
+        <div class="header-row-meta bg-surface-soft px-2.5 sm:px-4 md:px-5 py-1.5 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 border-b border-border text-xs">
             
             <div class="flex items-center gap-1.5 flex-wrap overflow-x-auto scrollbar-custom max-w-full py-0.5">
                 <!-- Órgão / Câmara -->
@@ -597,7 +745,7 @@
                     <i data-lucide="hash" class="w-3 h-3 text-accent shrink-0"></i>
                     <span class="text-text-secondary hidden xs:inline"># Início:</span>
                     <input type="number" id="input-ordem-inicio-header" min="1" max="500" value="35" onchange="aoMudarNumInicioDireto(this.value)" class="w-10 sm:w-12 bg-surface-soft text-accent font-black text-center rounded border border-border outline-none focus:border-accent text-[11px] py-0.5" title="Digite o número inicial da sessão (1 a 500)">
-                    <button type="button" onclick="abrirModalConfigOrdem()" class="text-text-muted hover:text-text-primary p-0.5 rounded transition" title="Configurar sequência detalhada da pauta">
+                    <button type="button" onclick="abrirModalConfigOrdem()" class="text-text-muted hover:text-text-primary p-1.5 rounded transition min-w-[36px] min-h-[36px] inline-flex items-center justify-center" title="Configurar sequência detalhada da pauta">
                         <i data-lucide="sliders-horizontal" class="w-3 h-3"></i>
                     </button>
                 </div>
@@ -624,10 +772,10 @@
     <div class="flex-1 flex overflow-hidden relative">
 
         <!-- Backdrop escuro para fechar a barra lateral em celulares e tablets -->
-        <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-30 hidden md:hidden transition-opacity"></div>
+        <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
 
         <!-- BARRA LATERAL DA PAUTA (Drawer Responsivo em Telas Pequenas, Side-by-Side em Desktop) -->
-        <aside id="aside-pauta" class="w-[88vw] max-w-[420px] md:w-[420px] lg:w-[460px] xl:w-[490px] border-r border-border bg-surface flex flex-col shrink-0 z-40 shadow-xl md:shadow-none transition-transform duration-300 ease-in-out absolute md:relative inset-y-0 left-0 -translate-x-full md:translate-x-0">
+        <aside id="aside-pauta" class="w-[min(92vw,420px)] max-w-[420px] lg:w-[360px] xl:w-[430px] 2xl:w-[470px] border-r border-border bg-surface flex flex-col shrink-0 z-40 shadow-xl lg:shadow-none transition-transform duration-300 ease-in-out absolute lg:relative inset-y-0 left-0 -translate-x-full lg:translate-x-0">
             
             <!-- Barra de Atalhos Adaptativos (Motor de Aprendizado) -->
             <div id="barra-atalhos-adaptativos" class="bg-surface-soft px-3 py-1.5 border-b border-border flex items-center justify-between gap-1 text-[10.5px]">
@@ -670,9 +818,12 @@
                 </div>
             </div>
 
-            <div id="container-lista-pauta" class="lista-processos flex-1 p-2 sm:p-2.5 space-y-2 overflow-y-auto scrollbar-custom bg-bg">
+            <div id="container-lista-pauta" class="lista-processos flex-1 p-2 sm:p-2.5 space-y-2 overflow-y-auto overflow-x-hidden scrollbar-custom bg-bg">
                 <!-- Preenchido dinamicamente via JS -->
             </div>
+            <p class="aviso-armazenamento-local no-print px-3 py-2 border-t border-border bg-surface">
+                Os dados desta pauta ficam salvos somente neste navegador. Use o menu de sessão para exportar ou importar o backup JSON (.pir).
+            </p>
 
             <!-- BARRA DE AÇÕES EM LOTE -->
             <div id="barra-acoes-em-lote" class="p-2.5 border-t border-primary/30 bg-primary-soft flex flex-col gap-1.5 shrink-0 hidden shadow-md">
@@ -861,6 +1012,10 @@
                     </div>
 
                     <!-- Manual Sintetizado -->
+                    <p class="aviso-armazenamento-local no-print text-center">
+                        Os dados desta pauta ficam salvos somente neste navegador. Use o menu de sessão para exportar ou importar o backup JSON (.pir).
+                    </p>
+
                     <div class="bg-surface-soft p-4 md:p-5 rounded-2xl border border-border text-xs text-text-secondary space-y-3">
                         <div class="flex items-center gap-2 text-text-primary font-bold">
                             <i data-lucide="book-open" class="w-4 h-4 text-accent"></i>
@@ -888,30 +1043,30 @@
             <div id="painel-leitura-ativo" class="flex-1 flex flex-col h-full overflow-hidden hidden bg-surface shadow-xs z-10">
                 
                 <!-- Cabeçalho do Processo em Edição -->
-                <div class="bg-surface border-b border-border px-3 sm:px-4 py-2 flex items-center justify-between shrink-0 gap-2 sm:gap-3 relative z-30 flex-wrap sm:flex-nowrap">
+                <div class="process-reader-header bg-surface border-b border-border px-3 sm:px-4 py-2 flex items-center justify-between shrink-0 gap-2 sm:gap-3 relative z-30 flex-wrap">
                     
-                    <div class="flex items-center gap-2 sm:gap-3 overflow-hidden min-w-0 flex-1">
+                    <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 flex-wrap">
                         <!-- Navegador Anterior/Próximo -->
                         <div class="flex items-center gap-0.5 border border-border bg-surface-soft rounded-lg p-0.5 shrink-0">
-                            <button onclick="navegarProcessoRelativo(-1)" class="p-1 hover:bg-surface rounded text-text-secondary transition min-w-[28px] min-h-[28px] flex items-center justify-center" title="Processo Anterior">
+                            <button onclick="navegarProcessoRelativo(-1)" class="p-1 hover:bg-surface rounded text-text-secondary transition min-w-[40px] min-h-[40px] flex items-center justify-center" title="Processo Anterior">
                                 <i data-lucide="chevron-left" class="w-4 h-4"></i>
                             </button>
-                            <button onclick="navegarProcessoRelativo(1)" class="p-1 hover:bg-surface rounded text-text-secondary transition min-w-[28px] min-h-[28px] flex items-center justify-center" title="Próximo Processo">
+                            <button onclick="navegarProcessoRelativo(1)" class="p-1 hover:bg-surface rounded text-text-secondary transition min-w-[40px] min-h-[40px] flex items-center justify-center" title="Próximo Processo">
                                 <i data-lucide="chevron-right" class="w-4 h-4"></i>
                             </button>
                         </div>
 
                         <!-- Botão de Voltar para a Pauta em Telas Móveis -->
-                        <button onclick="voltarParaListaMobile()" class="md:hidden p-1.5 rounded-lg bg-surface-soft border border-border text-primary font-bold text-xs flex items-center gap-1 shrink-0" title="Ver Lista da Pauta">
+                        <button onclick="voltarParaListaMobile()" class="lg:hidden p-1.5 rounded-lg bg-surface-soft border border-border text-primary font-bold text-xs flex items-center gap-1 shrink-0 min-h-[40px]" title="Ver Lista da Pauta">
                             <i data-lucide="arrow-left" class="w-4 h-4"></i>
                             <span class="text-[10.5px]">Pauta</span>
                         </button>
 
                         <span id="badge-seq-ativo" class="font-black text-xs bg-surface-soft text-text-primary px-2 py-0.5 rounded-md border border-border shrink-0">#01</span>
 
-                        <div class="overflow-hidden min-w-0 leading-tight">
+                        <div class="process-reader-title min-w-0 leading-tight flex-1">
                             <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                                <h2 onclick="copiarNumeroCNJAtivo()" class="text-xs font-black text-text-primary truncate cursor-pointer hover:text-primary transition-colors flex items-center gap-1 font-mono" title="Clique para copiar o número CNJ">
+                                <h2 onclick="copiarNumeroCNJAtivo()" class="text-xs font-black text-text-primary cursor-pointer hover:text-primary transition-colors flex items-center gap-1 font-mono min-w-0 max-w-full" title="Clique para copiar o número CNJ">
                                     <span id="title-processo-cnj" class="truncate">0800000-00.2026.8.15.0000</span>
                                     <i data-lucide="copy" class="w-3 h-3 opacity-40 hover:opacity-100 shrink-0"></i>
                                 </h2>
@@ -944,13 +1099,13 @@
                         </button>
 
                         <!-- Dropdown de Exportação -->
-                        <div class="relative group">
-                            <button class="px-2.5 sm:px-3 py-1.5 bg-primary hover:bg-primary-hover text-white font-bold rounded-lg text-xs flex items-center gap-1 transition shadow-xs">
+                        <div class="relative group dropdown-menu">
+                            <button type="button" class="dropdown-toggle px-2.5 sm:px-3 py-1.5 bg-primary hover:bg-primary-hover text-white font-bold rounded-lg text-xs flex items-center gap-1 transition shadow-xs min-h-[40px]" aria-haspopup="true" aria-expanded="false">
                                 <i data-lucide="download" class="w-3.5 h-3.5"></i>
                                 <span>Exportar</span>
                                 <i data-lucide="chevron-down" class="w-3 h-3 opacity-60"></i>
                             </button>
-                            <div class="absolute right-0 top-full mt-1 w-56 sm:w-60 bg-surface rounded-2xl shadow-xl border border-border opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 overflow-hidden">
+                            <div class="dropdown-panel absolute right-0 top-full mt-1 w-56 sm:w-60 max-w-[calc(100vw-1.5rem)] bg-surface rounded-2xl shadow-xl border border-border transition-all z-50 overflow-hidden">
                                 <div class="p-1.5 text-xs font-medium space-y-0.5">
                                     <button onclick="exportarVotoCorrigidoAtivo('docx')" class="w-full flex items-center gap-2 p-2 hover:bg-surface-soft rounded-lg text-left text-text-primary transition">
                                         <i data-lucide="file-text" class="w-4 h-4 text-primary"></i>
@@ -1295,9 +1450,13 @@
                     Redefinir Dados
                 </button>
                 <div class="flex items-center gap-2 ml-auto">
-                    <button onclick="AdaptiveEngine.exportarPerfilJson()" class="px-3 py-1.5 bg-surface-soft hover:bg-surface-hover text-text-primary font-bold rounded-lg border border-border text-xs">
-                        JSON
+                    <button onclick="AdaptiveEngine.exportarPerfilJson()" class="px-3 py-1.5 bg-surface-soft hover:bg-surface-hover text-text-primary font-bold rounded-lg border border-border text-xs min-h-[40px]">
+                        Exportar JSON
                     </button>
+                    <label class="px-3 py-1.5 bg-surface-soft hover:bg-surface-hover text-text-primary font-bold rounded-lg border border-border text-xs min-h-[40px] inline-flex items-center cursor-pointer">
+                        Importar JSON
+                        <input type="file" accept=".json,application/json" class="hidden" onchange="AdaptiveEngine.importarPerfilJson(this)">
+                    </label>
                     <button onclick="fecharModal('modal-aprendizado-adaptativo')" class="px-4 py-1.5 bg-primary hover:bg-primary-hover text-white font-bold rounded-lg text-xs">
                         Concluído
                     </button>
@@ -1413,7 +1572,7 @@
     </div>
 
     <!-- TOAST NOTIFICAÇÕES -->
-    <div id="toast-container" class="fixed bottom-6 right-6 z-[110] flex flex-col gap-2 pointer-events-none max-w-[90vw]"></div>
+    <div id="toast-container" class="fixed z-[110] flex flex-col gap-2 pointer-events-none max-w-[90vw]"></div>
 
     <script>
         /* ==========================================================================
@@ -1672,6 +1831,27 @@
                 a.href = URL.createObjectURL(blob);
                 a.download = `PERFIL_ADAPTATIVO_TJPB_${new Date().toISOString().split('T')[0]}.json`;
                 a.click();
+            },
+
+            importarPerfilJson(input) {
+                const file = input && input.files && input.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const parsed = JSON.parse(e.target.result);
+                        if (!parsed || typeof parsed !== 'object') throw new Error('JSON inválido');
+                        Object.assign(this.profile, parsed);
+                        this.salvar();
+                        this.renderModalContent();
+                        this.renderSmartShortcuts();
+                        exibirToast('Perfil adaptativo importado com sucesso.');
+                    } catch (err) {
+                        exibirToast('Erro ao importar o perfil adaptativo.');
+                    }
+                    input.value = '';
+                };
+                reader.readAsText(file);
             }
         };
 
@@ -2092,19 +2272,19 @@
                         </div>
 
                         <div class="flex items-center gap-0.5 shrink-0">
-                            <button type="button" onclick="event.stopPropagation(); togglePrioridade('${proc.id}')" class="p-1.5 rounded-md hover:bg-surface-soft ${proc.prioridade ? 'text-accent' : 'text-text-muted'}" title="Prioridade Legal"><i data-lucide="star" class="w-3.5 h-3.5 ${proc.prioridade ? 'fill-current' : ''}"></i></button>
-                            <button type="button" onclick="event.stopPropagation(); toggleSustentacao('${proc.id}')" class="p-1.5 rounded-md hover:bg-surface-soft ${proc.sustentacaoOral ? 'text-info' : 'text-text-muted'}" title="Sustentação Oral"><i data-lucide="mic" class="w-3.5 h-3.5"></i></button>
-                            <button type="button" onclick="event.stopPropagation(); registrarStatusProcesso('${proc.id}', 'Adiado', 'Adiado');" class="p-1.5 rounded-md hover:bg-surface-soft ${isAdiado ? 'text-text-primary font-bold' : 'text-text-muted'}" title="Adiar"><i data-lucide="clock-4" class="w-3.5 h-3.5"></i></button>
-                            <button onclick="event.stopPropagation(); abrirModalEditar('${proc.id}')" class="p-1.5 hover:bg-surface-soft rounded-md text-text-muted" title="Editar Metadados"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button>
-                            <button onclick="event.stopPropagation(); excluirProcesso('${proc.id}')" class="p-1.5 hover:bg-danger/10 rounded-md text-danger" title="Remover"><i data-lucide="trash" class="w-3.5 h-3.5"></i></button>
+                            <button type="button" onclick="event.stopPropagation(); togglePrioridade('${proc.id}')" class="p-1.5 rounded-md hover:bg-surface-soft min-w-[36px] min-h-[36px] inline-flex items-center justify-center ${proc.prioridade ? 'text-accent' : 'text-text-muted'}" title="Prioridade Legal"><i data-lucide="star" class="w-3.5 h-3.5 ${proc.prioridade ? 'fill-current' : ''}"></i></button>
+                            <button type="button" onclick="event.stopPropagation(); toggleSustentacao('${proc.id}')" class="p-1.5 rounded-md hover:bg-surface-soft min-w-[36px] min-h-[36px] inline-flex items-center justify-center ${proc.sustentacaoOral ? 'text-info' : 'text-text-muted'}" title="Sustentação Oral"><i data-lucide="mic" class="w-3.5 h-3.5"></i></button>
+                            <button type="button" onclick="event.stopPropagation(); registrarStatusProcesso('${proc.id}', 'Adiado', 'Adiado');" class="p-1.5 rounded-md hover:bg-surface-soft min-w-[36px] min-h-[36px] inline-flex items-center justify-center ${isAdiado ? 'text-text-primary font-bold' : 'text-text-muted'}" title="Adiar"><i data-lucide="clock-4" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="event.stopPropagation(); abrirModalEditar('${proc.id}')" class="p-1.5 hover:bg-surface-soft rounded-md text-text-muted min-w-[36px] min-h-[36px] inline-flex items-center justify-center" title="Editar Metadados"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="event.stopPropagation(); excluirProcesso('${proc.id}')" class="p-1.5 hover:bg-danger/10 rounded-md text-danger min-w-[36px] min-h-[36px] inline-flex items-center justify-center" title="Remover"><i data-lucide="trash" class="w-3.5 h-3.5"></i></button>
                         </div>
                     </div>
 
                     <div class="flex flex-col gap-0.5">
                         <div class="flex items-center justify-between gap-1 flex-wrap xs:flex-nowrap">
-                            <span class="font-black text-xs text-text-primary tracking-tight font-mono hover:text-primary truncate">${proc.cnj}</span>
+                            <span class="cnj-label font-black text-xs text-text-primary tracking-tight font-mono hover:text-primary truncate">${proc.cnj}</span>
                             <div class="flex items-center gap-1 shrink-0 ml-auto xs:ml-0">
-                                <select onclick="event.stopPropagation()" onchange="aoMudarAssessorProcesso('${proc.id}', this.value)" class="text-[9.5px] font-bold bg-surface-soft border border-border rounded px-1 py-0.5 text-primary outline-none cursor-pointer">
+                                <select onclick="event.stopPropagation()" onchange="aoMudarAssessorProcesso('${proc.id}', this.value)" class="text-[9.5px] font-bold bg-surface-soft border border-border rounded px-1 py-0.5 text-primary outline-none cursor-pointer max-w-[140px]">
                                     ${optsAssessores}
                                 </select>
                                 <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-surface-soft text-text-secondary border border-border truncate max-w-[100px]">${proc.classeProcessual}</span>
@@ -2144,10 +2324,14 @@
             renderizarPainelLeitura();
             AdaptiveEngine.recordAction('selecionar_processo', { procId });
 
-            // Em telas menores (celular e tablet vertical), recolhe o menu e fecha o backdrop ao selecionar o voto
-            if (window.innerWidth < 768) {
+            // Em telas menores (celular e tablet), recolhe o menu e fecha o backdrop ao selecionar o voto
+            if (window.innerWidth < 1024) {
                 toggleSidebar(false);
             }
+        }
+
+        function sidebarUsaDrawer() {
+            return window.innerWidth < 1024;
         }
 
         function toggleSidebar(forceState = null) {
@@ -2155,12 +2339,18 @@
             const backdrop = document.getElementById('sidebar-backdrop');
             if (!sidebar) return;
 
+            if (!sidebarUsaDrawer()) {
+                sidebar.classList.remove('-translate-x-full');
+                if (backdrop) backdrop.classList.add('hidden');
+                return;
+            }
+
             const isCurrentlyClosed = sidebar.classList.contains('-translate-x-full');
             const shouldOpen = forceState !== null ? forceState : isCurrentlyClosed;
 
             if (shouldOpen) {
                 sidebar.classList.remove('-translate-x-full');
-                if (window.innerWidth < 768 && backdrop) backdrop.classList.remove('hidden');
+                if (backdrop) backdrop.classList.remove('hidden');
             } else {
                 sidebar.classList.add('-translate-x-full');
                 if (backdrop) backdrop.classList.add('hidden');
@@ -3071,10 +3261,16 @@
             r.onload = (e) => {
                 try {
                     const data = JSON.parse(e.target.result);
-                    if (data.appState) Object.assign(appState, data.appState);
+                    const estadoImportado = data && data.appState ? data.appState : data;
+                    if (!estadoImportado || typeof estadoImportado !== 'object' || !Array.isArray(estadoImportado.processos)) {
+                        throw new Error('Backup JSON inválido');
+                    }
+                    Object.assign(appState, estadoImportado);
+                    if (!Array.isArray(appState.processos)) appState.processos = [];
                     atualizarOpcoesRelatorHeader();
                     salvarEstadoLocal();
                     renderizarTudo();
+                    if (window.innerWidth < 1024) toggleSidebar(false);
                     exibirToast('Sessão restaurada com sucesso!');
                 } catch(err) {
                     exibirToast('Erro ao carregar arquivo de sessão.');
@@ -3146,6 +3342,41 @@
             chatBox.scrollTop = chatBox.scrollHeight;
         }
 
+        function fecharMenusSuspensos(exceto = null) {
+            document.querySelectorAll('.dropdown-menu.is-open').forEach(menu => {
+                if (menu !== exceto) {
+                    menu.classList.remove('is-open');
+                    const toggle = menu.querySelector('.dropdown-toggle');
+                    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+                }
+            });
+        }
+
+        function configurarMenusSuspensos() {
+            document.querySelectorAll('.dropdown-menu').forEach(menu => {
+                const toggle = menu.querySelector('.dropdown-toggle');
+                if (!toggle || toggle.dataset.dropdownBound === '1') return;
+                toggle.dataset.dropdownBound = '1';
+                toggle.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    const abrir = !menu.classList.contains('is-open');
+                    fecharMenusSuspensos();
+                    if (abrir) {
+                        menu.classList.add('is-open');
+                        toggle.setAttribute('aria-expanded', 'true');
+                    }
+                });
+            });
+
+            document.addEventListener('click', (event) => {
+                if (!event.target.closest('.dropdown-menu')) fecharMenusSuspensos();
+            });
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') fecharMenusSuspensos();
+            });
+        }
+
         function renderizarTudo() {
             renderizarListaPauta();
             renderizarPainelLeitura();
@@ -3162,19 +3393,30 @@
             renderizarTudo();
 
             // Configuração responsiva inicial da barra lateral
-            if (window.innerWidth < 768) {
+            if (window.innerWidth < 1024) {
                 toggleSidebar(false);
+            } else {
+                toggleSidebar(true);
             }
 
             // Tratamento responsivo ao girar tela ou redimensionar janela
+            let sidebarEmModoDrawer = window.innerWidth < 1024;
             window.addEventListener('resize', () => {
-                if (window.innerWidth >= 768) {
-                    const backdrop = document.getElementById('sidebar-backdrop');
+                const backdrop = document.getElementById('sidebar-backdrop');
+                const sidebar = document.getElementById('aside-pauta');
+                if (!sidebar) return;
+                const agoraDrawer = window.innerWidth < 1024;
+                if (!agoraDrawer) {
                     if (backdrop) backdrop.classList.add('hidden');
-                    const sidebar = document.getElementById('aside-pauta');
-                    if (sidebar) sidebar.classList.remove('-translate-x-full');
+                    sidebar.classList.remove('-translate-x-full');
+                } else if (!sidebarEmModoDrawer) {
+                    sidebar.classList.add('-translate-x-full');
+                    if (backdrop) backdrop.classList.add('hidden');
                 }
+                sidebarEmModoDrawer = agoraDrawer;
             });
+
+            configurarMenusSuspensos();
 
             const aiInput = document.getElementById('ai-user-input');
             if (aiInput) {
