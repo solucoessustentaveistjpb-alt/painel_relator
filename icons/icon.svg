@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="SEV-Relatoria TJPB">
+  <rect width="512" height="512" rx="92" fill="#285E6E"/>
+  <rect x="52" y="52" width="408" height="408" rx="64" fill="none" stroke="#C49A48" stroke-width="10"/>
+  <rect x="118" y="214" width="276" height="16" rx="8" fill="#F5EDD9"/>
+  <rect x="246" y="214" width="20" height="156" fill="#F5EDD9"/>
+  <rect x="176" y="362" width="160" height="22" rx="8" fill="#D6B467"/>
+  <path d="M118 230 v42" stroke="#F5EDD9" stroke-width="8" stroke-linecap="round"/>
+  <path d="M394 230 v42" stroke="#F5EDD9" stroke-width="8" stroke-linecap="round"/>
+  <path d="M78 292 a40 28 0 0 0 80 0" fill="none" stroke="#F5EDD9" stroke-width="8"/>
+  <path d="M354 292 a40 28 0 0 0 80 0" fill="none" stroke="#F5EDD9" stroke-width="8"/>
+</svg>
